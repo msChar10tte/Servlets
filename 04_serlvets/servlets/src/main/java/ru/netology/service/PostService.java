@@ -18,7 +18,6 @@ public class PostService {
     }
 
     public Post getById(long id) {
-        // В случае, если пост не найден, выбрасываем NotFoundException
         return repository.getById(id).orElseThrow(NotFoundException::new);
     }
 
@@ -27,7 +26,6 @@ public class PostService {
     }
 
     public void removeById(long id) {
-        // Проверяем существование перед удалением, чтобы выбрасывать NotFoundException
         if (repository.getById(id).isEmpty()) {
             throw new NotFoundException("Post with ID " + id + " not found for deletion.");
         }

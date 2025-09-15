@@ -3,7 +3,7 @@ package ru.netology.controller;
 import com.google.gson.Gson;
 import ru.netology.model.Post;
 import ru.netology.service.PostService;
-import ru.netology.exception.NotFoundException; // Добавляем импорт
+import ru.netology.exception.NotFoundException;
 
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -12,13 +12,13 @@ import java.io.Reader;
 public class PostController {
     public static final String APPLICATION_JSON = "application/json";
     private final PostService service;
-    private final Gson gson = new Gson(); // Выносим создание Gson в поле
+    private final Gson gson;
 
-    public PostController(PostService service) {
+    public PostController(PostService service, Gson gson) {
         this.service = service;
+        this.gson = gson;
     }
 
-    // Вспомогательный метод для отправки JSON-ответа
     private void writeResponse(Object data, HttpServletResponse response) throws IOException {
         response.setContentType(APPLICATION_JSON);
         response.getWriter().print(gson.toJson(data));
@@ -34,8 +34,7 @@ public class PostController {
             final var data = service.getById(id);
             writeResponse(data, response);
         } catch (NotFoundException e) {
-            response.setStatus(HttpServletResponse.SC_NOT_FOUND); // 404
-            // Optionally, send an error message
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
             writeResponse(e.getMessage(), response);
         }
     }
@@ -46,7 +45,7 @@ public class PostController {
             final var data = service.save(post);
             writeResponse(data, response);
         } catch (NotFoundException e) {
-            response.setStatus(HttpServletResponse.SC_NOT_FOUND); // 404, если пытались обновить несуществующий пост
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
             writeResponse(e.getMessage(), response);
         }
     }
@@ -54,9 +53,9 @@ public class PostController {
     public void removeById(long id, HttpServletResponse response) throws IOException {
         try {
             service.removeById(id);
-            response.setStatus(HttpServletResponse.SC_NO_CONTENT); // 204 No Content - успешно удалено
+            response.setStatus(HttpServletResponse.SC_NO_CONTENT);
         } catch (NotFoundException e) {
-            response.setStatus(HttpServletResponse.SC_NOT_FOUND); // 404
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
             writeResponse(e.getMessage(), response);
         }
     }
