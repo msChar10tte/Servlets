@@ -1,11 +1,13 @@
 package ru.netology.service;
 
+import org.springframework.stereotype.Service;
 import ru.netology.exception.NotFoundException;
 import ru.netology.model.Post;
 import ru.netology.repository.PostRepository;
 
 import java.util.List;
 
+@Service
 public class PostService {
     private final PostRepository repository;
 
@@ -18,8 +20,9 @@ public class PostService {
     }
 
     public Post getById(long id) {
-        // В случае, если пост не найден, выбрасываем NotFoundException
-        return repository.getById(id).orElseThrow(NotFoundException::new);
+        return repository.getById(id).orElseThrow(
+                () -> new NotFoundException("Post with ID " + id + " not found.")
+        );
     }
 
     public Post save(Post post) {
@@ -27,7 +30,6 @@ public class PostService {
     }
 
     public void removeById(long id) {
-        // Проверяем существование перед удалением, чтобы выбрасывать NotFoundException
         if (repository.getById(id).isEmpty()) {
             throw new NotFoundException("Post with ID " + id + " not found for deletion.");
         }
